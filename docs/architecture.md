@@ -29,13 +29,13 @@ sequenceDiagram
     participant G as git
     participant E as Embeddings
     participant P as PostgreSQL
-    C->>A: POST /repositories {source_url}
+    C->>A: POST /repositories (source_url)
     A->>P: insert repository (pending)
     A-->>C: 201 Created
     A->>I: background job
     I->>G: clone / fetch, resolve default branch and HEAD
     I->>G: git ls-files (tracked files only)
-    I->>I: skip binary, oversized and vendored files; chunk
+    I->>I: skip binary, oversized and vendored files, then chunk
     I->>E: embed chunks in batches (if configured)
     I->>P: replace files and chunks (tsvector + vector)
     I->>P: status ready, or failed with a reason
