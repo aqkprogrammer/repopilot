@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Components use these semantic names only. */
+:root {
+  --bg: #fbfbfc;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f3f4f6;
+  --border: #e4e5e9;
+  --border-strong: #d3d5db;
+  --fg: #111318;
+  --fg-muted: #5c6170;
+  --fg-subtle: #8a8f9c;
+  --accent: #5b5bd6;
+  --accent-fg: #ffffff;
+  --accent-soft: #ededfc;
+  --success: #1a7f4b;
+  --success-soft: #e6f6ed;
+  --warning: #a35b00;
+  --warning-soft: #fff3e0;
+  --danger: #c4302b;
+  --danger-soft: #fdecec;
+  --diff-add: #e9f8ee;
+  --diff-remove: #fdeeee;
+  --shadow: 0 1px 2px rgb(16 18 27 / 0.04), 0 4px 16px rgb(16 18 27 / 0.04);
+}
+
+.dark {
+  --bg: #0b0c10;
+  --bg-elevated: #121318;
+  --bg-subtle: #191b22;
+  --border: #23252e;
+  --border-strong: #31343f;
+  --fg: #ecedf2;
+  --fg-muted: #9a9fad;
+  --fg-subtle: #6b7080;
+  --accent: #8b8cf6;
+  --accent-fg: #0b0c10;
+  --accent-soft: #1d1e3a;
+  --success: #4ccb87;
+  --success-soft: #10271b;
+  --warning: #f0a84a;
+  --warning-soft: #2a1d0b;
+  --danger: #f07670;
+  --danger-soft: #2c1414;
+  --diff-add: #0f2418;
+  --diff-remove: #2a1213;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elevated: var(--bg-elevated);
+  --color-subtle: var(--bg-subtle);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-faint: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-diff-add: var(--diff-add);
+  --color-diff-remove: var(--diff-remove);
+  --shadow-card: var(--shadow);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@keyframes rp-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rp-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.animate-in {
+  animation: rp-fade-in 220ms ease-out both;
+}
+.animate-soft-pulse {
+  animation: rp-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-soft-pulse {
+    animation: none;
+  }
+}
