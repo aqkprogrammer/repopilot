@@ -1,0 +1,61 @@
+# Local stack: PostgreSQL + pgvector, the RepoPilot API and the web UI.
+#   cp .env.example .env   # then pick an LLM provider
+#   docker compose up --build
+# Web UI: http://localhost:3000   API docs: http://localhost:8000/docs
+name: repopilot
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: repopilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-repopilot}
+      POSTGRES_DB: repopilot
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repopilot -d repopilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      REPOPILOT_DATABASE_URL: postgresql+asyncpg://repopilot:${POSTGRES_PASSWORD:-repopilot}@db:5432/repopilot
+      REPOPILOT_CORS_ORIGINS: '["http://localhost:3000"]'
+      # The API container has no Docker daemon, so test runs are recorded as skipped here.
+      # To execute tests in isolated containers, run the API on a host with Docker and
+      # REPOPILOT_SANDBOX_MODE=docker (see docs/development.md).
+      REPOPILOT_SANDBOX_MODE: disabled
+      # Reach an Ollama server running on the host machine.
+      REPOPILOT_OPENAI_BASE_URL: ${REPOPILOT_OPENAI_BASE_URL:-http://host.docker.internal:11434/v1}
+      REPOPILOT_EMBEDDING_BASE_URL: ${REPOPILOT_EMBEDDING_BASE_URL:-http://host.docker.internal:11434/v1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - repodata:/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 30s
+
+  web:
+    build: ./frontend
+    environment:
+      REPOPILOT_API_URL: http://api:8000
+      REPOPILOT_API_KEY: ${REPOPILOT_API_KEY:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  repodata:
